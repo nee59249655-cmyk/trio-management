@@ -1363,9 +1363,21 @@
       } else {
         state.transactions.unshift(rec);
       }
-      saveState();
+            saveState();
       resetTxForm();
       renderAll();
+      if (typeof GOOGLE_SHEET_API_URL !== 'undefined' && GOOGLE_SHEET_API_URL && !GOOGLE_SHEET_API_URL.includes('ใส่_URL')) {
+        fetch(GOOGLE_SHEET_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            sheet: 'ລາຍຮັບ-ລາຍຈ່າຍ',
+            headers: ['ວັນທີ', 'ປະເພດ', 'ໝວດໝູ່', 'ລາຍລະອຽດ', 'ຊ່ອງທາງ', 'ສະກຸນ', 'ຈຳນວນ'],
+            row: [rec.date, rec.type === 'income' ? 'ລາຍຮັບ' : 'ລາຍຈ່າຍ', catLabel(rec.category), rec.desc || '-', rec.payment === 'cash' ? 'ເງິນສົດ' : 'ເງິນໂອນ', rec.currency, rec.amount]
+          })
+        }).catch(() => {});
+      }
       showToast('ບັນທຶກລາຍການຮັບ-ຈ່າຍ ສຳເລັດ');
     }
     function editTx(id) {
