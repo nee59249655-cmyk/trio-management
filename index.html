@@ -1041,11 +1041,39 @@
         }
       } catch (e) { console.warn(e); }
     }
+        const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbyIQRSNuFnSeZy54cxknFYc0WLu8kjY8eaQbBnduxtJ_JknKWb355KELfOwEbReqrk-/exec';
+
+    let _syncTimer = null;
+    function syncToGoogleSheet() {
+      if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes('ใส่_URL')) return;
+      const lbl = document.getElementById('sync-label');
+      if (lbl) lbl.textContent = 'ກຳລັງຊິ້ງຂໍ້ມູນ...';
+      clearTimeout(_syncTimer);
+      _syncTimer = setTimeout(() => {
+        fetch(GOOGLE_SHEET_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            sheet: 'Dashboard_Sync',
+            mode: 'snapshot',
+            month: activeMonth(),
+            payload: state
+          })
+        }).then(() => {
+          if (lbl) lbl.textContent = 'ຊິ້ງ Google Sheets ແລ້ວ';
+        }).catch(() => {
+          if (lbl) lbl.textContent = 'ບັນທຶກໃນເຄື່ອງ (ຊິ້ງບໍ່ໄດ້)';
+        });
+      }, 600);
+    }
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        syncToGoogleSheet();
       } catch (e) { console.warn(e); }
     }
+
 
     // ---------- Navigation & Modals ----------
     function switchTab(tab) {
