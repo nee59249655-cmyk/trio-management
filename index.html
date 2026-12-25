@@ -65,7 +65,6 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-
   <!-- Top Header -->
   <header class="bg-gray-900 text-white border-b-2 border-yellow-400 sticky top-0 z-30 no-print">
     <div class="max-w-full mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -73,10 +72,12 @@
         <div class="w-7 h-7 rounded bg-yellow-400 text-gray-900 font-bold flex items-center justify-center text-sm">T</div>
         <div>
           <h1 class="text-sm font-bold text-yellow-400 leading-tight">Trio Beauty &amp; Relax</h1>
-          <p class="text-[10px] text-gray-300">ລະບົບບັນຊີ &amp; ບໍລິຫານຮ້ານ • ທັນວາ 2026 (1 THB = <span id="hdr-rate">700</span> LAK)</p>
+          <p class="text-[10px] text-gray-300">ລະບົບບັນຊີ &amp; ບໍລິຫານຮ້ານ • ທັນວາ 2026 (1 THB = <span id="hdr-rate">700</span> LAK) • <span id="sync-status" class="text-yellow-300">ກຳລັງເຊື່ອມຕໍ່ Sheet...</span></p>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="pullFromSheet(true)" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-2.5 py-1 rounded text-[11px] transition">ດຶງ Sheet</button>
+        <button onclick="syncAllToSheet(true)" class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold px-2.5 py-1 rounded text-[11px] transition">Sync Sheet</button>
         <button onclick="exportExcel()" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-2.5 py-1 rounded text-[11px] transition">Excel (.xlsx)</button>
         <button onclick="openGSheetsModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-2.5 py-1 rounded text-[11px] transition">Google Sheets</button>
         <button onclick="exportCSV()" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold px-2.5 py-1 rounded text-[11px] transition">CSV</button>
@@ -84,16 +85,13 @@
         <button onclick="resetData()" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-2.5 py-1 rounded text-[11px] transition">Reset</button>
       </div>
     </div>
-
     <!-- Navigation Tabs (9 Sheets) -->
     <nav id="tabs-bar" class="bg-gray-800 border-t border-gray-700 overflow-x-auto no-scrollbar">
       <div class="flex px-2 gap-1 min-w-max py-1"></div>
     </nav>
   </header>
-
   <!-- Toast Message Box -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-gray-900 text-yellow-400 border border-yellow-400 px-3 py-2 rounded shadow-lg text-xs font-medium"></div>
-
   <!-- Confirm Clear Transactions Modal -->
   <div id="clear-tx-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-lg shadow-xl max-w-sm w-full p-4 border-t-4 border-red-600">
@@ -105,7 +103,6 @@
       </div>
     </div>
   </div>
-
   <!-- Confirm Clear All Attendance Marks Modal -->
   <div id="clear-att-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-lg shadow-xl max-w-sm w-full p-4 border-t-4 border-red-600">
@@ -117,7 +114,6 @@
       </div>
     </div>
   </div>
-
   <!-- Google Sheets Export / Sync Modal -->
   <div id="gsheets-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-lg shadow-xl max-w-lg w-full p-4 border-t-4 border-emerald-600 space-y-3">
@@ -140,17 +136,14 @@
       </div>
     </div>
   </div>
-
   <!-- Main Content -->
   <main id="app-content" class="flex-1 max-w-full w-full mx-auto p-2 sm:p-3"></main>
-
   <footer class="bg-gray-900 text-gray-400 text-[10px] text-center py-2 no-print">
-    Trio Beauty &amp; Relax Accounting Dashboard • ຂໍ້ມູນບັນທຶກໃນອຸປະກອນ (localStorage)
+    Trio Beauty &amp; Relax Accounting Dashboard • ຊິ້ງກັບ Google Sheet ອັດຕະໂນມັດ + ສຳຮອງໃນ localStorage
   </footer>
-
   <script>
     const STORAGE_KEY = 'trio_beauty_accounting_v3';
-
+    const DEFAULT_GAS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbyIQRSNuFnSeZy54cxknFYc0WLu8kjY8eaQbBnduxtJ_JknKWb355KELfOwEbReqrk-/exec';
     const TABS = [
       { id: 1, label: '1. ພາບລວມ & ກຳໄລ' },
       { id: 2, label: '2. ລາຍຮັບ-ລາຍຈ່າຍ' },
@@ -162,7 +155,6 @@
       { id: 8, label: '8. ຄົ້ນຫາ & ກັ່ນຕອງ' },
       { id: 9, label: '9. ສົມທຽບໄຟ-ນ້ຳລາຍເດືອນ' }
     ];
-
     const DEFAULT_STATE = {
       activeTab: 1,
       selectedPayslipStaff: 'ALL',
@@ -190,20 +182,16 @@
         { id: 's9', name: 'ພະນັກງານ 6', role: 'ພະນັກງານ', baseSalary: 0, workDays: 0, leaveDays: 0, ot: 0, otherDed: 0, advance: 0, lateCount: 0, extraPoints: 0 }
       ],
       transactions: [],
-      // Empty initial services so exact baseline Net Pay equals 18,200,000 LAK
       services: [],
       attendanceLogs: [],
       checkInDate: '2026-12-23',
-      googleSheetWebhook: '',
+      googleSheetWebhook: DEFAULT_GAS_WEBHOOK,
       filters: { start: '', end: '', type: '', category: '', channel: '', currency: '', search: '' }
     };
-
     let state = loadState();
-
     function clone(obj) {
       return JSON.parse(JSON.stringify(obj));
     }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -213,21 +201,126 @@
           ...clone(DEFAULT_STATE),
           ...parsed,
           settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-          filters: { ...DEFAULT_STATE.filters, ...(parsed.filters || {}) }
+          filters: { ...DEFAULT_STATE.filters, ...(parsed.filters || {}) },
+          googleSheetWebhook: parsed.googleSheetWebhook || DEFAULT_GAS_WEBHOOK
         };
       } catch (err) {
         return clone(DEFAULT_STATE);
       }
     }
-
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {}
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+    function openClearTxModal() {
+      const el = document.getElementById('clear-tx-modal');
+      if (el) el.classList.remove('hidden');
+    }
+    function confirmClearTransactions() {
+      state.transactions = [];
+      saveState();
+      closeModal('clear-tx-modal');
+      showToast('ລ້າງຂໍ້ມູນ ລາຍຮັບ-ລາຍຈ່າຍ ແລ້ວ');
+      render();
+      syncAllToSheet(false);
+    }
+    function setSyncStatus(text, isErr = false) {
+      const el = document.getElementById('sync-status');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isErr ? 'text-red-300' : 'text-emerald-300';
+    }
+    function normalizeSheetTx(row) {
+      const dateRaw = row['ວັນທີ'] || row.date || '';
+      const dateStr = typeof dateRaw === 'string' ? dateRaw.slice(0, 10) : '';
+      return {
+        id: row.id || ('t_' + Math.random().toString(36).slice(2, 8)),
+        date: dateStr,
+        type: row['ປະເພດ'] || row.type || 'ລາຍຮັບ',
+        category: row['ໝວດໝູ່'] || row.category || 'ບໍລິການ',
+        desc: row['ລາຍລະອຽດ'] || row.desc || '',
+        channel: row['ຊ່ອງທາງ'] || row.channel || 'ເງິນສົດ',
+        currency: row['ສະກຸນ'] || row.currency || 'LAK',
+        amount: parseNum(row['ຈຳນວນ'] ?? row.amount ?? 0),
+        note: row['ໝາຍເຫດ'] || row.note || ''
+      };
+    }
+    function normalizeSheetSv(row) {
+      const dateRaw = row['ວັນທີ'] || row.date || '';
+      const dateStr = typeof dateRaw === 'string' ? dateRaw.slice(0, 10) : '';
+      return {
+        id: row.id || ('sv_' + Math.random().toString(36).slice(2, 8)),
+        date: dateStr,
+        customer: row['ລູກຄ້າ'] || row.customer || '',
+        type: row['ປະເພດ'] || row.type || 'ວອກອິນ',
+        memberId: row['ລະຫັດສະມາຊິກ'] || row.memberId || '',
+        courseQty: row['ຈຳນວນຄອສ/ຄັ້ງ'] || row.courseQty || '',
+        item: row['ລາຍການ'] || row.item || '',
+        channel: row['ຊ່ອງທາງ'] || row.channel || 'ເງິນສົດ',
+        currency: row['ສະກຸນ'] || row.currency || 'LAK',
+        price: parseNum(row['ລາຄາ'] ?? row.price ?? 0),
+        s1: row.s1 || '', p1: parseNum(row.p1 || 0),
+        s2: row.s2 || '', p2: parseNum(row.p2 || 0),
+        s3: row.s3 || '', p3: parseNum(row.p3 || 0),
+        s4: row.s4 || '', p4: parseNum(row.p4 || 0)
+      };
+    }
+    async function pullFromSheet(showAlert = false) {
+      const url = state.googleSheetWebhook || DEFAULT_GAS_WEBHOOK;
+      if (!url) return;
+      setSyncStatus('ກຳລັງດຶງຈາກ Sheet...');
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (Array.isArray(data.transactions) && data.transactions.length > 0) {
+            state.transactions = data.transactions.map(normalizeSheetTx);
+          }
+          if (Array.isArray(data.services) && data.services.length > 0) {
+            state.services = data.services.map(normalizeSheetSv);
+          }
+          saveState();
+          render();
+          setSyncStatus('Sheet ຊິ້ງແລ້ວ ' + new Date().toLocaleTimeString());
+          if (showAlert) showToast('ດຶງຂໍ້ມູນຈາກ Google Sheet ສຳເລັດ');
+        } else {
+          setSyncStatus('Sheet ພ້ອມໃຊ້ງານ');
+        }
       } catch (err) {
-        // Ignore storage quota errors
+        setSyncStatus('ອອບລາຍ (ໃຊ້ຂໍ້ມູນໃນເຄື່ອງ)', true);
+        if (showAlert) showToast('ດຶງຂໍ້ມູນຈາກ Sheet ບໍ່ສຳເລັດ');
       }
     }
-
+    async function syncAllToSheet(showAlert = false) {
+      const url = state.googleSheetWebhook || DEFAULT_GAS_WEBHOOK;
+      if (!url) return;
+      setSyncStatus('ກຳລັງສົ່ງໄປ Sheet...');
+      try {
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          settings: state.settings,
+          transactions: state.transactions,
+          services: state.services,
+          payroll: calcPayroll()
+        };
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        setSyncStatus('ສົ່ງໄປ Sheet ແລ້ວ ' + new Date().toLocaleTimeString());
+        if (showAlert) showToast('ສົ່ງຂໍ້ມູນໄປ Google Sheets ສຳເລັດ');
+      } catch (err) {
+        setSyncStatus('ສົ່ງໄປ Sheet ບໍ່ສຳເລັດ', true);
+        if (showAlert) showToast('ສົ່ງຂໍ້ມູນບໍ່ສຳເລັດ');
+      }
+    }
     function showToast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
@@ -236,19 +329,16 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
-
     function fmt(num) {
       const cleaned = typeof num === 'string' ? num.replace(/,/g, '') : num;
       return Math.round(Number(cleaned) || 0).toLocaleString('en-US');
     }
-
     function parseNum(val) {
       if (val === null || val === undefined) return 0;
       const cleaned = String(val).replace(/,/g, '').trim();
       const num = parseFloat(cleaned);
       return Number.isFinite(num) ? num : 0;
     }
-
     function formatMoneyInput(el) {
       const raw = String(el.value || '').replace(/[^\d.]/g, '');
       if (!raw) {
@@ -260,19 +350,15 @@
       const formatted = Number(intPart).toLocaleString('en-US');
       el.value = parts.length > 1 ? `${formatted}.${parts[1]}` : formatted;
     }
-
     function toLAK(amount, currency) {
       const a = parseNum(amount);
       return currency === 'THB' ? a * state.settings.exchangeRate : a;
     }
-
     function calcPayroll() {
       const set = state.settings;
       return state.staff.map(st => {
         const isFull = st.baseSalary > 0;
         const logRows = state.attendanceLogs.filter(l => l.staff === st.name);
-
-        // Points from daily check-in KPI checkboxes
         const logPoints = logRows.reduce((sum, l) => {
           return sum
             + (l.diligent ? 1 : 0)
@@ -281,17 +367,13 @@
             + (l.clean ? 1 : 0)
             + (l.content ? 1 : 0);
         }, 0);
-
         const logWorkDays = logRows.filter(l => l.status === 'ມາວຽກ').length;
         const logLeaveDays = logRows.filter(l => l.status === 'ພັກວຽກ' || l.status === 'ຂາດວຽກ').length;
         const logLate = logRows.filter(l => l.late).length;
-
         const workDays = (Number(st.workDays) || 0) + logWorkDays;
         const leaveDays = (Number(st.leaveDays) || 0) + logLeaveDays;
         const leaveRemain = Math.max(0, set.leaveQuota - leaveDays);
         const excessLeave = Math.max(0, leaveDays - set.leaveQuota);
-
-        // Commission from Sheet 3 services (NO base 5% commission)
         let commLAK = 0;
         let servicePoints = 0;
         const commByRate = {
@@ -300,14 +382,12 @@
           10: { sales: 0, comm: 0 },
           30: { sales: 0, comm: 0 }
         };
-
         state.services.forEach(sv => {
           const priceLAK = toLAK(sv.price, sv.currency);
           for (let i = 1; i <= 4; i++) {
             if (sv['s' + i] === st.name) {
               const rawPct = Number(sv['p' + i]);
               const usedPct = [0, 5, 10, 30].includes(rawPct) ? rawPct : 0;
-              // 30% applies exclusively to ນີ່
               const effectivePct = (usedPct === 30 && st.name !== 'ນີ່') ? 0 : usedPct;
               const cAmt = priceLAK * (effectivePct / 100);
               commLAK += cAmt;
@@ -317,10 +397,8 @@
             }
           }
         });
-
         const totalPoints = (Number(st.extraPoints) || 0) + logPoints + servicePoints;
         const pointValueLAK = totalPoints * set.pointValue;
-
         const mealAllowance = isFull ? set.mealMonthly : 0;
         const mealDed = isFull ? excessLeave * set.mealDeduction : 0;
         const noLeaveBonus = isFull ? leaveRemain * (set.noLeaveBonus / set.leaveQuota) : 0;
@@ -330,48 +408,27 @@
         const ot = Number(st.ot) || 0;
         const otherDed = Number(st.otherDed) || 0;
         const advance = Number(st.advance) || 0;
-
         const gross = st.baseSalary + mealAllowance + commLAK + pointValueLAK + ot + noLeaveBonus;
         const totalDed = lateDed + absenceDed + mealDed + otherDed + advance;
         const net = gross - totalDed;
-
         return {
           ...st,
-          workDays,
-          leaveDays,
-          leaveRemain,
-          excessLeave,
-          commLAK,
-          commByRate,
-          totalPoints,
-          pointValueLAK,
-          mealAllowance,
-          mealDed,
-          noLeaveBonus,
-          lateCount,
-          lateDed,
-          absenceDed,
-          ot,
-          otherDed,
-          advance,
-          gross,
-          totalDed,
-          net
+          workDays, leaveDays, leaveRemain, excessLeave,
+          commLAK, commByRate, totalPoints, pointValueLAK,
+          mealAllowance, mealDed, noLeaveBonus, lateCount, lateDed,
+          absenceDed, ot, otherDed, advance, gross, totalDed, net
         };
       });
     }
-
     function calcOverview() {
       const rate = state.settings.exchangeRate;
       const payroll = calcPayroll();
       const totalPayrollNet = payroll.reduce((s, p) => s + p.net, 0);
       const totalComm = payroll.reduce((s, p) => s + p.commLAK, 0);
       const totalPointBonus = payroll.reduce((s, p) => s + p.pointValueLAK + p.ot + p.noLeaveBonus, 0);
-
       let incLAK = 0, incTHB = 0, expLAK = 0, expTHB = 0;
       let cashIn = 0, bankIn = 0, cashOut = 0, bankOut = 0;
       let waterExp = 0, elecExp = 0, otherExp = 0;
-
       state.transactions.forEach(t => {
         const lak = toLAK(t.amount, t.currency);
         if (t.type === 'ລາຍຮັບ') {
@@ -385,14 +442,12 @@
           else otherExp += lak;
         }
       });
-
       const serviceIncomeLAK = state.services.reduce((s, sv) => s + toLAK(sv.price, sv.currency), 0);
       const totalIncomeLAK = incLAK + (incTHB * rate) + serviceIncomeLAK;
       const operatingExpLAK = expLAK + (expTHB * rate);
       const totalExpenseLAK = operatingExpLAK + totalPayrollNet;
       const netProfitLAK = totalIncomeLAK - totalExpenseLAK;
       const margin = totalIncomeLAK > 0 ? (netProfitLAK / totalIncomeLAK) * 100 : 0;
-
       return {
         payroll, totalPayrollNet, totalComm, totalPointBonus,
         incLAK, incTHB, expLAK, expTHB, serviceIncomeLAK,
@@ -402,7 +457,6 @@
         customerCount: state.services.length
       };
     }
-
     function renderTabs() {
       const container = document.querySelector('#tabs-bar div');
       if (!container) return;
@@ -415,13 +469,11 @@
         </button>
       `).join('');
     }
-
     function switchTab(id) {
       state.activeTab = id;
       saveState();
       render();
     }
-
     function render() {
       const hdrRate = document.getElementById('hdr-rate');
       if (hdrRate) hdrRate.textContent = fmt(state.settings.exchangeRate);
@@ -441,8 +493,6 @@
         default: main.innerHTML = viewOverview();
       }
     }
-
-    /* SHEET 1: OVERVIEW */
     function viewOverview() {
       const ov = calcOverview();
       const rate = state.settings.exchangeRate;
@@ -450,41 +500,15 @@
       const reserveAmt = Math.max(0, ov.netProfitLAK * (reserveRate / 100));
       const distributable = Math.max(0, ov.netProfitLAK - reserveAmt);
       const share50 = distributable / 2;
-
       return `
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
-          <div class="bg-white rounded p-2.5 border-l-4 border-yellow-400 shadow-sm">
-            <div class="text-[10px] text-gray-500">ລາຍຮັບລວມ</div>
-            <div class="text-sm font-bold text-gray-900">${fmt(ov.totalIncomeLAK)}</div>
-            <div class="text-[10px] text-gray-400">≈ ${fmt(ov.totalIncomeLAK / rate)} THB</div>
-          </div>
-          <div class="bg-white rounded p-2.5 border-l-4 border-red-500 shadow-sm">
-            <div class="text-[10px] text-gray-500">ລາຍຈ່າຍລວມ (ລວມເງິນເດືອນ)</div>
-            <div class="text-sm font-bold text-red-600">${fmt(ov.totalExpenseLAK)}</div>
-            <div class="text-[10px] text-gray-400">ເງິນເດືອນ: ${fmt(ov.totalPayrollNet)}</div>
-          </div>
-          <div class="bg-white rounded p-2.5 border-l-4 border-blue-500 shadow-sm">
-            <div class="text-[10px] text-gray-500">ຍັງເຫຼືອ (ສົດ / ໂອນ)</div>
-            <div class="text-sm font-bold text-gray-900">${fmt((ov.cashIn - ov.cashOut) + (ov.bankIn - ov.bankOut))}</div>
-            <div class="text-[10px] text-gray-400">ສົດ: ${fmt(ov.cashIn - ov.cashOut)} | ໂອນ: ${fmt(ov.bankIn - ov.bankOut)}</div>
-          </div>
-          <div class="bg-gray-900 text-white rounded p-2.5 border-l-4 border-yellow-400 shadow-sm">
-            <div class="text-[10px] text-yellow-300">ກຳໄລສຸດທິ</div>
-            <div class="text-sm font-bold text-yellow-400">${fmt(ov.netProfitLAK)}</div>
-            <div class="text-[10px] text-gray-300">≈ ${fmt(ov.netProfitLAK / rate)} THB</div>
-          </div>
-          <div class="bg-white rounded p-2.5 border-l-4 border-green-500 shadow-sm">
-            <div class="text-[10px] text-gray-500">ອັດຕາກຳໄລ</div>
-            <div class="text-sm font-bold text-green-700">${ov.margin.toFixed(1)}%</div>
-            <div class="text-[10px] text-gray-400">ສຳຮອງຮ້ານ ${reserveRate}%</div>
-          </div>
-          <div class="bg-white rounded p-2.5 border-l-4 border-gray-800 shadow-sm">
-            <div class="text-[10px] text-gray-500">ຈຳນວນລູກຄ້າ</div>
-            <div class="text-sm font-bold text-gray-900">${ov.customerCount} ຄັ້ງ</div>
-            <div class="text-[10px] text-gray-400">ບໍລິການ: ${fmt(ov.serviceIncomeLAK)}</div>
-          </div>
+          <div class="bg-white rounded p-2.5 border-l-4 border-yellow-400 shadow-sm"><div class="text-[10px] text-gray-500">ລາຍຮັບລວມ</div><div class="text-sm font-bold text-gray-900">${fmt(ov.totalIncomeLAK)}</div><div class="text-[10px] text-gray-400">≈ ${fmt(ov.totalIncomeLAK / rate)} THB</div></div>
+          <div class="bg-white rounded p-2.5 border-l-4 border-red-500 shadow-sm"><div class="text-[10px] text-gray-500">ລາຍຈ່າຍລວມ (ລວມເງິນເດືອນ)</div><div class="text-sm font-bold text-red-600">${fmt(ov.totalExpenseLAK)}</div><div class="text-[10px] text-gray-400">ເງິນເດືອນ: ${fmt(ov.totalPayrollNet)}</div></div>
+          <div class="bg-white rounded p-2.5 border-l-4 border-blue-500 shadow-sm"><div class="text-[10px] text-gray-500">ຍັງເຫຼືອ (ສົດ / ໂອນ)</div><div class="text-sm font-bold text-gray-900">${fmt((ov.cashIn - ov.cashOut) + (ov.bankIn - ov.bankOut))}</div><div class="text-[10px] text-gray-400">ສົດ: ${fmt(ov.cashIn - ov.cashOut)} | ໂອນ: ${fmt(ov.bankIn - ov.bankOut)}</div></div>
+          <div class="bg-gray-900 text-white rounded p-2.5 border-l-4 border-yellow-400 shadow-sm"><div class="text-[10px] text-yellow-300">ກຳໄລສຸດທິ</div><div class="text-sm font-bold text-yellow-400">${fmt(ov.netProfitLAK)}</div><div class="text-[10px] text-gray-300">≈ ${fmt(ov.netProfitLAK / rate)} THB</div></div>
+          <div class="bg-white rounded p-2.5 border-l-4 border-green-500 shadow-sm"><div class="text-[10px] text-gray-500">ອັດຕາກຳໄລ</div><div class="text-sm font-bold text-green-700">${ov.margin.toFixed(1)}%</div><div class="text-[10px] text-gray-400">ສຳຮອງຮ້ານ ${reserveRate}%</div></div>
+          <div class="bg-white rounded p-2.5 border-l-4 border-gray-800 shadow-sm"><div class="text-[10px] text-gray-500">ຈຳນວນລູກຄ້າ</div><div class="text-sm font-bold text-gray-900">${ov.customerCount} ຄັ້ງ</div><div class="text-[10px] text-gray-400">ບໍລິການ: ${fmt(ov.serviceIncomeLAK)}</div></div>
         </div>
-
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
           <div class="bg-white rounded shadow-sm overflow-hidden">
             <div class="bg-gray-900 text-yellow-400 px-3 py-1.5 font-semibold text-xs">ແຍກປະເພດລາຍຈ່າຍລະອຽດປະຈຳເດືອນ</div>
@@ -503,7 +527,6 @@
               </table>
             </div>
           </div>
-
           <div class="bg-white rounded shadow-sm overflow-hidden">
             <div class="bg-gray-900 text-yellow-400 px-3 py-1.5 font-semibold text-xs flex justify-between items-center">
               <span>ເງິນປັນຜົນ — 2 ຮຸ້ນ (50% / 50%)</span>
@@ -516,36 +539,17 @@
               <div class="flex justify-between border-b pb-1"><span>ຫັກສຳຮອງຮ້ານ (${reserveRate}%):</span><span class="text-red-600">-${fmt(reserveAmt)} ກີບ</span></div>
               <div class="flex justify-between border-b pb-1"><span>ຍອດເງິນປັນຜົນທັງໝົດ:</span><span class="font-bold text-green-700">${fmt(distributable)} ກີບ</span></div>
               <div class="grid grid-cols-2 gap-2 pt-1">
-                <div class="bg-yellow-50 border border-yellow-300 rounded p-2 text-center">
-                  <div class="text-[10px] text-gray-600">ຮຸ້ນທີ 1 (50%)</div>
-                  <div class="text-sm font-bold text-gray-900">${fmt(share50)} ກີບ</div>
-                  <div class="text-[10px] text-gray-500">≈ ${fmt(share50 / rate)} THB</div>
-                </div>
-                <div class="bg-yellow-50 border border-yellow-300 rounded p-2 text-center">
-                  <div class="text-[10px] text-gray-600">ຮຸ້ນທີ 2 (50%)</div>
-                  <div class="text-sm font-bold text-gray-900">${fmt(share50)} ກີບ</div>
-                  <div class="text-[10px] text-gray-500">≈ ${fmt(share50 / rate)} THB</div>
-                </div>
+                <div class="bg-yellow-50 border border-yellow-300 rounded p-2 text-center"><div class="text-[10px] text-gray-600">ຮຸ້ນທີ 1 (50%)</div><div class="text-sm font-bold text-gray-900">${fmt(share50)} ກີບ</div><div class="text-[10px] text-gray-500">≈ ${fmt(share50 / rate)} THB</div></div>
+                <div class="bg-yellow-50 border border-yellow-300 rounded p-2 text-center"><div class="text-[10px] text-gray-600">ຮຸ້ນທີ 2 (50%)</div><div class="text-sm font-bold text-gray-900">${fmt(share50)} ກີບ</div><div class="text-[10px] text-gray-500">≈ ${fmt(share50 / rate)} THB</div></div>
               </div>
             </div>
           </div>
         </div>
-
         <div class="bg-white rounded shadow-sm overflow-hidden">
           <div class="bg-gray-900 text-yellow-400 px-3 py-1.5 font-semibold text-xs">ສະຫຼຸບຄະແນນພະນັກງານ &amp; ມື້ມາວຽກ/ມື້ພັກ</div>
           <div class="overflow-x-auto">
             <table class="w-full compact-table text-left">
-              <thead>
-                <tr>
-                  <th>ຊື່ພະນັກງານ</th>
-                  <th class="text-center">ມື້ມາວຽກ</th>
-                  <th class="text-center">ພັກວຽກເກີນ (ມື້)</th>
-                  <th class="text-center">ມື້ພັກວຽກ</th>
-                  <th class="text-center">ລວມຄະແນນ</th>
-                  <th class="text-right">ຄ່າເປີເຊັນບໍລິການ (ກີບ)</th>
-                  <th class="text-right">ມູນຄ່າຄະແນນ (ກີບ)</th>
-                </tr>
-              </thead>
+              <thead><tr><th>ຊື່ພະນັກງານ</th><th class="text-center">ມື້ມາວຽກ</th><th class="text-center">ພັກວຽກເກີນ (ມື້)</th><th class="text-center">ມື້ພັກວຽກ</th><th class="text-center">ລວມຄະແນນ</th><th class="text-right">ຄ່າເປີເຊັນບໍລິການ (ກີບ)</th><th class="text-right">ມູນຄ່າຄະແນນ (ກີບ)</th></tr></thead>
               <tbody>
                 ${ov.payroll.map(p => `
                   <tr>
@@ -564,8 +568,6 @@
         </div>
       `;
     }
-
-    /* SHEET 2: TRANSACTIONS */
     function viewTransactions() {
       const ov = calcOverview();
       return `
@@ -573,7 +575,6 @@
           <div class="text-xs font-bold text-gray-800">ລາຍການ ລາຍຮັບ-ລາຍຈ່າຍ (${state.transactions.length} ລາຍການ)</div>
           <button type="button" onclick="openClearTxModal()" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-3 py-1 rounded text-[11px]">ລ້າງຂໍ້ມູນ ລາຍຮັບ-ລາຍຈ່າຍ</button>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-2">
           <div class="bg-white rounded p-2 border-l-4 border-green-500 shadow-sm"><div class="text-[10px] text-gray-500">ລາຍຮັບ LAK</div><div class="font-bold text-green-700">${fmt(ov.incLAK)}</div></div>
           <div class="bg-white rounded p-2 border-l-4 border-green-400 shadow-sm"><div class="text-[10px] text-gray-500">ລາຍຮັບ THB</div><div class="font-bold text-green-700">${fmt(ov.incTHB)}</div></div>
@@ -581,7 +582,6 @@
           <div class="bg-white rounded p-2 border-l-4 border-red-400 shadow-sm"><div class="text-[10px] text-gray-500">ລາຍຈ່າຍ THB</div><div class="font-bold text-red-600">${fmt(ov.expTHB)}</div></div>
           <div class="bg-gray-900 text-yellow-400 rounded p-2 shadow-sm"><div class="text-[10px] text-gray-300">ສຸດທິທຽບ LAK</div><div class="font-bold">${fmt((ov.incLAK + ov.incTHB * state.settings.exchangeRate) - ov.operatingExpLAK)}</div></div>
         </div>
-
         <form onsubmit="addTransaction(event)" class="bg-white p-2.5 rounded shadow-sm mb-2 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-1.5 items-end border border-yellow-300">
           <div><label class="block text-[10px]">ວັນທີ</label><input required name="date" type="date" value="2026-12-23" class="w-full border rounded"/></div>
           <div><label class="block text-[10px]">ປະເພດ</label><select name="type" class="w-full border rounded"><option>ລາຍຮັບ</option><option>ລາຍຈ່າຍ</option></select></div>
@@ -593,12 +593,9 @@
           <div><label class="block text-[10px]">ໝາຍເຫດ</label><input name="note" type="text" class="w-full border rounded"/></div>
           <button class="bg-gray-900 hover:bg-black text-yellow-400 font-bold py-1.5 px-2 rounded">+ ເພີ່ມ</button>
         </form>
-
         <div class="bg-white rounded shadow-sm overflow-x-auto">
           <table class="w-full compact-table text-left">
-            <thead>
-              <tr><th>ວັນທີ</th><th>ປະເພດ</th><th>ໝວດໝູ່</th><th>ລາຍລະອຽດ</th><th>ຊ່ອງທາງ</th><th>ສະກຸນ</th><th class="text-right">ຈຳນວນ</th><th class="text-right">≈ LAK</th><th>ໝາຍເຫດ</th><th class="text-center">ລົບ</th></tr>
-            </thead>
+            <thead><tr><th>ວັນທີ</th><th>ປະເພດ</th><th>ໝວດໝູ່</th><th>ລາຍລະອຽດ</th><th>ຊ່ອງທາງ</th><th>ສະກຸນ</th><th class="text-right">ຈຳນວນ</th><th class="text-right">≈ LAK</th><th>ໝາຍເຫດ</th><th class="text-center">ລົບ</th></tr></thead>
             <tbody>
               ${state.transactions.length === 0 ? `<tr><td colspan="10" class="text-center text-gray-400 py-4">ບໍ່ມີຂໍ້ມູນ ລາຍຮັບ-ລາຍຈ່າຍ — ເພີ່ມລາຍການໃໝ່ໄດ້ຈາກຟອມດ້ານເທິງ</td></tr>` : state.transactions.map(t => `
                 <tr>
@@ -636,25 +633,30 @@
       saveState();
       showToast('ເພີ່ມລາຍການສຳເລັດ');
       render();
+      syncAllToSheet(false);
     }
-
+    function deleteTransaction(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      showToast('ລົບລາຍການແລ້ວ');
+      render();
+      syncAllToSheet(false);
+    }
     function openGSheetsModal() {
       const input = document.getElementById('gsheets-webhook-url');
-      if (input) input.value = state.googleSheetWebhook || '';
+      if (input) input.value = state.googleSheetWebhook || DEFAULT_GAS_WEBHOOK;
       const el = document.getElementById('gsheets-modal');
       if (el) el.classList.remove('hidden');
     }
-
     function exportExcel() {
       try {
         if (typeof XLSX === 'undefined') {
-          showToast('ບໍ່ພົບໄລບຣາລີ Excel (ກະລຸນາກວດສອບອິນເຕີເນັດ)');
+          showToast('ບໍ່ພົບໄລບຣາລີ Excel');
           return;
         }
         const ov = calcOverview();
         const payroll = ov.payroll;
         const wb = XLSX.utils.book_new();
-
         const wsOverview = XLSX.utils.json_to_sheet([
           { 'ລາຍການ': 'ລາຍຮັບລວມ (ກີບ)', 'ມູນຄ່າ': ov.totalIncomeLAK },
           { 'ລາຍການ': 'ລາຍຈ່າຍດຳເນີນງານ (ກີບ)', 'ມູນຄ່າ': ov.operatingExpLAK },
@@ -663,7 +665,6 @@
           { 'ລາຍການ': 'ກຳໄລສຸດທິ (ກີບ)', 'ມູນຄ່າ': ov.netProfitLAK }
         ]);
         XLSX.utils.book_append_sheet(wb, wsOverview, '1.ພາບລວມ');
-
         const wsTx = XLSX.utils.json_to_sheet(
           state.transactions.length
             ? state.transactions.map(t => ({
@@ -674,7 +675,6 @@
             : [{ 'ວັນທີ': '', 'ປະເພດ': '', 'ໝວດໝູ່': '', 'ລາຍລະອຽດ': 'ບໍ່ມີຂໍ້ມູນ', 'ຊ່ອງທາງ': '', 'ສະກຸນ': '', 'ຈຳນວນ': 0, 'ທຽບກີບ': 0, 'ໝາຍເຫດ': '' }]
         );
         XLSX.utils.book_append_sheet(wb, wsTx, '2.ລາຍຮັບ-ລາຍຈ່າຍ');
-
         const wsSv = XLSX.utils.json_to_sheet(
           state.services.length
             ? state.services.map(sv => ({
@@ -687,16 +687,6 @@
             : [{ 'ວັນທີ': '', 'ລູກຄ້າ': 'ບໍ່ມີຂໍ້ມູນ', 'ລາຄາ': 0 }]
         );
         XLSX.utils.book_append_sheet(wb, wsSv, '3.ການບໍລິການ');
-
-        const wsAtt = XLSX.utils.json_to_sheet(
-          payroll.map(p => ({
-            'ພະນັກງານ': p.name, 'ມື້ມາວຽກ': p.workDays, 'ມື້ພັກວຽກ': p.leaveDays,
-            'ວັນພັກເຫຼືອ': p.leaveRemain, 'ຂາດເກີນໂຄຕ້າ': p.excessLeave, 'ລວມຄະແນນ': p.totalPoints,
-            'ມູນຄ່າຄະແນນ': p.pointValueLAK, 'ມາຊ້າ': p.lateCount, 'ເງິນບໍ່ພັກວຽກ': p.noLeaveBonus
-          }))
-        );
-        XLSX.utils.book_append_sheet(wb, wsAtt, '4.ເຂົ້າວຽກ&ຄະແນນ');
-
         const wsPay = XLSX.utils.json_to_sheet(
           payroll.map(p => ({
             'ຊື່': p.name, 'ຕຳແໜ່ງ': p.role, 'ມື້ມາວຽກ': p.workDays, 'ມື້ພັກວຽກ': p.leaveDays,
@@ -707,103 +697,60 @@
           }))
         );
         XLSX.utils.book_append_sheet(wb, wsPay, '5.ເງິນເດືອນ');
-
-        const wsSet = XLSX.utils.json_to_sheet([
-          { 'ຕັ້ງຄ່າ': 'ອັດຕາແລກປ່ຽນ (1 THB = ? LAK)', 'ຄ່າ': state.settings.exchangeRate },
-          { 'ຕັ້ງຄ່າ': 'ມູນຄ່າຄະແນນ', 'ຄ່າ': state.settings.pointValue },
-          { 'ຕັ້ງຄ່າ': 'ກິນເຂົ້າ/ມື້', 'ຄ່າ': state.settings.mealDaily },
-          { 'ຕັ້ງຄ່າ': 'ກິນເຂົ້າ/ເດືອນ', 'ຄ່າ': state.settings.mealMonthly },
-          { 'ຕັ້ງຄ່າ': 'ໂຄຕ້າພັກ (ມື້)', 'ຄ່າ': state.settings.leaveQuota },
-          { 'ຕັ້ງຄ່າ': 'ໂບນັດບໍ່ພັກ/4ມື້', 'ຄ່າ': state.settings.noLeaveBonus }
-        ]);
-        XLSX.utils.book_append_sheet(wb, wsSet, '6.ຕັ້ງຄ່າ');
-
         XLSX.writeFile(wb, 'Trio_Beauty_Relax_Accounting_2026-12.xlsx');
         showToast('ດາວໂຫຼດໄຟລ໌ Excel (.xlsx) ສຳເລັດ');
       } catch (err) {
         showToast('ເກີດຂໍ້ຜິດພາດໃນການສ້າງໄຟລ໌ Excel');
       }
     }
-
     async function syncToGoogleSheets() {
       const input = document.getElementById('gsheets-webhook-url');
-      const url = (input ? input.value.trim() : '');
-      if (!url) {
-        showToast('ກະລຸນາໃສ່ URL ຂອງ Google Apps Script Web App');
-        return;
-      }
+      const url = (input ? input.value.trim() : '') || DEFAULT_GAS_WEBHOOK;
       state.googleSheetWebhook = url;
       saveState();
-      try {
-        const payload = {
-          updatedAt: new Date().toISOString(),
-          settings: state.settings,
-          transactions: state.transactions,
-          services: state.services,
-          payroll: calcPayroll()
-        };
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        showToast('ສົ່ງຂໍ້ມູນໄປ Google Sheets ສຳເລັດ');
-        closeModal('gsheets-modal');
-      } catch (err) {
-        showToast('ສົ່ງຂໍ້ມູນບໍ່ສຳເລັດ — ກວດສອບ URL Webhook');
-      }
+      await syncAllToSheet(true);
+      closeModal('gsheets-modal');
     }
-
     function copyAppsScript() {
-      const snippet = `function doPost(e) {
+      const snippet = `function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ContentService.createTextOutput(JSON.stringify({
+    ok: true,
+    transactions: getSheetRows_(ss, 'ລາຍຮັບ-ລາຍຈ່າຍ'),
+    services: getSheetRows_(ss, 'ບໍລິການ')
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+function getSheetRows_(ss, name) {
+  var sh = ss.getSheetByName(name);
+  if (!sh || sh.getLastRow() <= 1) return [];
+  var vals = sh.getDataRange().getValues();
+  var headers = vals[0];
+  return vals.slice(1).map(function(r) {
+    var o = {};
+    headers.forEach(function(h, i) { o[h] = r[i]; });
+    return o;
+  });
+}
+function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-
-    // 1. บันทึก Log การซิงก์
     var log = ss.getSheetByName('SyncLog') || ss.insertSheet('SyncLog');
-    if (log.getLastRow() === 0) {
-      log.appendRow(['Timestamp', 'Transactions Count', 'Services Count', 'Total Payroll Net (LAK)']);
-    }
+    if (log.getLastRow() === 0) log.appendRow(['Timestamp', 'Transactions', 'Services', 'Payroll Net (LAK)']);
     var totalNet = (d.payroll || []).reduce(function(a, b) { return a + (Number(b.net) || 0); }, 0);
     log.appendRow([new Date(), (d.transactions || []).length, (d.services || []).length, totalNet]);
-
-    // 2. อัปเดตแท็บ 2. ລາຍຮັບ-ລາຍຈ່າຍ
-    var txSheet = ss.getSheetByName('2.ລາຍຮັບ-ລາຍຈ່າຍ') || ss.insertSheet('2.ລາຍຮັບ-ລາຍຈ່າຍ');
+    var txSheet = ss.getSheetByName('ລາຍຮັບ-ລາຍຈ່າຍ') || ss.insertSheet('ລາຍຮັບ-ລາຍຈ່າຍ');
     txSheet.clearContents();
     txSheet.appendRow(['ວັນທີ', 'ປະເພດ', 'ໝວດໝູ່', 'ລາຍລະອຽດ', 'ຊ່ອງທາງ', 'ສະກຸນ', 'ຈຳນວນ', 'ໝາຍເຫດ']);
     (d.transactions || []).forEach(function(t) {
       txSheet.appendRow([t.date, t.type, t.category, t.desc, t.channel, t.currency, t.amount, t.note || '']);
     });
-
-    // 3. อัปเดตแท็บ 3. ການບໍລິການ
-    var svSheet = ss.getSheetByName('3.ການບໍລິການ') || ss.insertSheet('3.ການບໍລິການ');
+    var svSheet = ss.getSheetByName('ບໍລິການ') || ss.insertSheet('ບໍລິການ');
     svSheet.clearContents();
-    svSheet.appendRow(['ວັນທີ', 'ລູກຄ້າ', 'ປະເພດ', 'ລະຫັດສະມາຊິກ', 'ຈຳນວນຄອສ/ຄັ້ງ', 'ລາຍການ', 'ຊ່ອງທາງ', 'ສະກຸນ', 'ລາຄາ', 'ພນງ1', 'ພນງ2', 'ພນງ3', 'ພນງ4']);
+    svSheet.appendRow(['ວັນທີ', 'ລູກຄ້າ', 'ປະເພດ', 'ລະຫັດສະມາຊິກ', 'ຈຳນວນຄອສ/ຄັ້ງ', 'ລາຍການ', 'ຊ່ອງທາງ', 'ສະກຸນ', 'ລາຄາ', 's1', 'p1', 's2', 'p2', 's3', 'p3', 's4', 'p4']);
     (d.services || []).forEach(function(sv) {
-      svSheet.appendRow([
-        sv.date, sv.customer, sv.type, sv.memberId || '', sv.courseQty || '', sv.item,
-        sv.channel, sv.currency, sv.price,
-        sv.s1 ? sv.s1 + ' (' + sv.p1 + '%)' : '',
-        sv.s2 ? sv.s2 + ' (' + sv.p2 + '%)' : '',
-        sv.s3 ? sv.s3 + ' (' + sv.p3 + '%)' : '',
-        sv.s4 ? sv.s4 + ' (' + sv.p4 + '%)' : ''
-      ]);
+      svSheet.appendRow([sv.date, sv.customer, sv.type, sv.memberId || '', sv.courseQty || '', sv.item, sv.channel, sv.currency, sv.price, sv.s1 || '', sv.p1 || 0, sv.s2 || '', sv.p2 || 0, sv.s3 || '', sv.p3 || 0, sv.s4 || '', sv.p4 || 0]);
     });
-
-    // 4. อัปเดตแท็บ 5. ເງິນເດືອນ
-    var paySheet = ss.getSheetByName('5.ເງິນເດືອນ') || ss.insertSheet('5.ເງິນເດືອນ');
-    paySheet.clearContents();
-    paySheet.appendRow(['ຊື່', 'ຕຳແໜ່ງ', 'ມື້ມາວຽກ', 'ມື້ພັກວຽກ', 'ເງິນເດືອນພື້ນຖານ', 'ເງິນກິນເຂົ້າ', 'ຄ່າເປີເຊັນລວມ', 'ມູນຄ່າຄະແນນ', 'OT', 'ເງິນບໍ່ພັກ', 'ຫັກມາຊ້າ', 'ຫັກຂາດເກີນ', 'ຫັກກິນເຂົ້າ', 'ຫັກອື່ນໆ', 'ເບີກລ່ວງໜ້າ', 'ສຸດທິ(ກີບ)']);
-    (d.payroll || []).forEach(function(p) {
-      paySheet.appendRow([
-        p.name, p.role, p.workDays, p.leaveDays, p.baseSalary, p.mealAllowance,
-        p.commLAK, p.pointValueLAK, p.ot, p.noLeaveBonus,
-        p.lateDed, p.absenceDed, p.mealDed, p.otherDed, p.advance, p.net
-      ]);
-    });
-
     return ContentService.createTextOutput('OK').setMimeType(ContentService.MimeType.TEXT);
   } catch (err) {
     return ContentService.createTextOutput('ERROR: ' + err.message).setMimeType(ContentService.MimeType.TEXT);
@@ -817,19 +764,9 @@
       document.body.removeChild(ta);
       showToast('ຄັດລອກໂຄ້ດ Apps Script ແລ້ວ');
     }
-
-    function deleteTransaction(id) {
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      saveState();
-      showToast('ລົບລາຍການແລ້ວ');
-      render();
-    }
-
-    /* SHEET 3: SERVICES */
     function viewServices() {
       const staffOpts = `<option value="">--</option>` + state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
       const pctOpts = [0, 5, 10, 30].map(p => `<option value="${p}" ${p === 5 ? 'selected' : ''}>${p}%</option>`).join('');
-
       return `
         <form onsubmit="addService(event)" class="bg-white p-2.5 rounded shadow-sm mb-2 border border-yellow-300 space-y-2">
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-1.5">
@@ -853,16 +790,9 @@
             <button class="bg-gray-900 hover:bg-black text-yellow-400 font-bold py-1.5 px-2 rounded">+ ບັນທຶກບໍລິການ</button>
           </div>
         </form>
-
         <div class="bg-white rounded shadow-sm overflow-x-auto">
           <table class="w-full compact-table text-left">
-            <thead>
-              <tr>
-                <th>ວັນທີ</th><th>ຊື່ລູກຄ້າ</th><th>ປະເພດ</th><th class="bg-yellow-500 text-gray-900">ລະຫັດສະມາຊິກ</th><th class="bg-yellow-500 text-gray-900 text-center">ຈຳນວນຄອສ/ຄັ້ງ</th><th>ລາຍການບໍລິການ</th>
-                <th>ພນງ 1 (%)</th><th>ພນງ 2 (%)</th><th>ພນງ 3 (%)</th><th>ພນງ 4 (%)</th>
-                <th>ຊ່ອງທາງ</th><th class="text-right">ລາຄາ</th><th class="text-right">≈ ກີບ</th><th class="text-center">ລົບ</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ວັນທີ</th><th>ຊື່ລູກຄ້າ</th><th>ປະເພດ</th><th class="bg-yellow-500 text-gray-900">ລະຫັດສະມາຊິກ</th><th class="bg-yellow-500 text-gray-900 text-center">ຈຳນວນຄອສ/ຄັ້ງ</th><th>ລາຍການບໍລິການ</th><th>ພນງ 1 (%)</th><th>ພນງ 2 (%)</th><th>ພນງ 3 (%)</th><th>ພນງ 4 (%)</th><th>ຊ່ອງທາງ</th><th class="text-right">ລາຄາ</th><th class="text-right">≈ ກີບ</th><th class="text-center">ລົບ</th></tr></thead>
             <tbody>
               ${state.services.length === 0 ? `<tr><td colspan="14" class="text-center text-gray-400 py-4">ຍັງບໍ່ມີລາຍການບໍລິການ — ເພີ່ມໄດ້ຈາກຟອມດ້ານເທິງ (30% ໃຊ້ສະເພາະ ນີ່)</td></tr>` :
                 state.services.map(sv => `
@@ -889,7 +819,6 @@
         </div>
       `;
     }
-
     function addService(e) {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -912,15 +841,14 @@
       saveState();
       showToast('ບັນທຶກບໍລິການສຳເລັດ (+1 ຄະແນນ/ຄົນ)');
       render();
+      syncAllToSheet(false);
     }
-
     function deleteService(id) {
       state.services = state.services.filter(s => s.id !== id);
       saveState();
       render();
+      syncAllToSheet(false);
     }
-
-    /* SHEET 4: ATTENDANCE & POINTS */
     function viewAttendance() {
       const payroll = calcPayroll();
       const selDate = state.checkInDate || '2026-12-23';
@@ -928,7 +856,6 @@
       state.attendanceLogs.filter(l => l.date === selDate).forEach(l => {
         existingForDate[l.staff] = l;
       });
-
       return `
         <div class="bg-white rounded shadow-sm border-2 border-yellow-400 mb-3 overflow-hidden">
           <div class="bg-gray-900 text-yellow-400 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -943,21 +870,9 @@
               <button type="button" onclick="openClearAttModal()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-1 rounded text-[11px]">ລ້າງໝາຍມື້ມາວຽກທັງໝົດ</button>
             </div>
           </div>
-
           <div class="overflow-x-auto">
             <table class="w-full compact-table text-left">
-              <thead>
-                <tr>
-                  <th>ຊື່ພະນັກງານ</th>
-                  <th class="text-center">ສະຖານະ (ມາ/ພັກ/ຂາດ)</th>
-                  <th class="text-center">ດຸໝັ່ນ</th>
-                  <th class="text-center">ແຕ່ງໜ້າ</th>
-                  <th class="text-center">ການບໍລິການ</th>
-                  <th class="text-center">ຄວາມສະອາດ</th>
-                  <th class="text-center">ສ້າງຄອນເທັນ</th>
-                  <th class="text-center text-red-300">ມາຊ້າ (-${fmt(state.settings.lateDeduction)})</th>
-                </tr>
-              </thead>
+              <thead><tr><th>ຊື່ພະນັກງານ</th><th class="text-center">ສະຖານະ (ມາ/ພັກ/ຂາດ)</th><th class="text-center">ດຸໝັ່ນ</th><th class="text-center">ແຕ່ງໜ້າ</th><th class="text-center">ການບໍລິການ</th><th class="text-center">ຄວາມສະອາດ</th><th class="text-center">ສ້າງຄອນເທັນ</th><th class="text-center text-red-300">ມາຊ້າ (-${fmt(state.settings.lateDeduction)})</th></tr></thead>
               <tbody id="bulk-checkin-body">
                 ${state.staff.map((st, idx) => {
                   const rec = existingForDate[st.name] || { status: '', diligent: false, makeup: false, service: false, clean: false, content: false, late: false };
@@ -967,15 +882,9 @@
                       <td class="font-semibold">${st.name} <span class="text-[10px] text-gray-400 font-normal block">${st.role}</span></td>
                       <td class="text-center">
                         <div class="inline-flex rounded border overflow-hidden text-[10.5px]">
-                          <label class="px-1.5 py-0.5 cursor-pointer flex items-center gap-0.5 bg-green-50 border-r">
-                            <input type="radio" name="st_${idx}" value="ມາວຽກ" ${statusVal === 'ມາວຽກ' ? 'checked' : ''}/> ມາ
-                          </label>
-                          <label class="px-1.5 py-0.5 cursor-pointer flex items-center gap-0.5 bg-yellow-50 border-r">
-                            <input type="radio" name="st_${idx}" value="ພັກວຽກ" ${statusVal === 'ພັກວຽກ' ? 'checked' : ''}/> ພັກ
-                          </label>
-                          <label class="px-1.5 py-0.5 cursor-pointer flex items-center gap-0.5 bg-red-50">
-                            <input type="radio" name="st_${idx}" value="ຂາດວຽກ" ${statusVal === 'ຂາດວຽກ' ? 'checked' : ''}/> ຂາດ
-                          </label>
+                          <label class="px-1.5 py-0.5 cursor-pointer flex items-center gap-0.5 bg-green-50 border-r"><input type="radio" name="st_${idx}" value="ມາວຽກ" ${statusVal === 'ມາວຽກ' ? 'checked' : ''}/> ມາ</label>
+                          <label class="px-1.5 py-0.5 cursor-pointer flex items-center gap-0.5 bg-yellow-50 border-r"><input type="radio" name="st_${idx}" value="ພັກວຽກ" ${statusVal === 'ພັກວຽກ' ? 'checked' : ''}/> ພັກ</label>
+                          <label class="px-1.5 py-0.5 cursor-pointer flex items-center gap-0.5 bg-red-50"><input type="radio" name="st_${idx}" value="ຂາດວຽກ" ${statusVal === 'ຂາດວຽກ' ? 'checked' : ''}/> ຂາດ</label>
                         </div>
                       </td>
                       <td class="text-center"><input type="checkbox" class="kpi-diligent w-4 h-4 accent-yellow-500" ${rec.diligent ? 'checked' : ''}/></td>
@@ -991,26 +900,10 @@
             </table>
           </div>
         </div>
-
         <div class="bg-white rounded shadow-sm overflow-x-auto mb-3">
           <div class="bg-gray-900 text-yellow-400 px-3 py-1.5 font-semibold text-xs">ສະຫຼຸບມື້ມາວຽກ, ມື້ພັກວຽກ &amp; ຄະແນນພະນັກງານ (ໂຄຕ້າພັກ ${state.settings.leaveQuota} ມື້/ເດືອນ)</div>
           <table class="w-full compact-table text-left">
-            <thead>
-              <tr>
-                <th>ພະນັກງານ</th>
-                <th class="text-center">ມື້ມາວຽກ (ລວມ)</th>
-                <th class="text-center">ມື້ພັກວຽກ (ລວມ)</th>
-                <th class="text-center">ວັນພັກຄົງເຫຼືອ</th>
-                <th class="text-center">ຂາດເກີນໂຄຕ້າ</th>
-                <th class="text-center">ລວມຄະແນນ</th>
-                <th class="text-right">ມູນຄ່າຄະແນນ</th>
-                <th class="text-center">ມາຊ້າ</th>
-                <th class="text-right">ຫັກຂາດເກີນ</th>
-                <th class="text-right">ເງິນກິນເຂົ້າ</th>
-                <th class="text-right">ຫັກກິນເຂົ້າ</th>
-                <th class="text-right">ເງິນບໍ່ພັກວຽກ</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ພະນັກງານ</th><th class="text-center">ມື້ມາວຽກ (ລວມ)</th><th class="text-center">ມື້ພັກວຽກ (ລວມ)</th><th class="text-center">ວັນພັກຄົງເຫຼືອ</th><th class="text-center">ຂາດເກີນໂຄຕ້າ</th><th class="text-center">ລວມຄະແນນ</th><th class="text-right">ມູນຄ່າຄະແນນ</th><th class="text-center">ມາຊ້າ</th><th class="text-right">ຫັກຂາດເກີນ</th><th class="text-right">ເງິນກິນເຂົ້າ</th><th class="text-right">ຫັກກິນເຂົ້າ</th><th class="text-right">ເງິນບໍ່ພັກວຽກ</th></tr></thead>
             <tbody>
               ${payroll.map((p, idx) => `
                 <tr>
@@ -1031,13 +924,10 @@
             </tbody>
           </table>
         </div>
-
         <div class="bg-white rounded shadow-sm overflow-x-auto">
           <div class="bg-gray-800 text-yellow-400 px-3 py-1.5 font-semibold text-xs">ປະຫວັດການເຊັກອິນ (${state.attendanceLogs.length} ລາຍການ)</div>
           <table class="w-full compact-table text-left">
-            <thead>
-              <tr><th>ວັນທີ</th><th>ຊື່ພະນັກງານ</th><th>ສະຖານະ</th><th class="text-center">ຄະແນນ KPI</th><th class="text-center">ມາຊ້າ</th><th class="text-center">ລົບ</th></tr>
-            </thead>
+            <thead><tr><th>ວັນທີ</th><th>ຊື່ພະນັກງານ</th><th>ສະຖານະ</th><th class="text-center">ຄະແນນ KPI</th><th class="text-center">ມາຊ້າ</th><th class="text-center">ລົບ</th></tr></thead>
             <tbody>
               ${state.attendanceLogs.length === 0 ? `<tr><td colspan="6" class="text-center text-gray-400 py-3">ຍັງບໍ່ມີປະຫວັດການເຊັກອິນເພີ່ມເຕີມ</td></tr>` :
                 state.attendanceLogs.map(l => {
@@ -1061,7 +951,6 @@
         </div>
       `;
     }
-
     function markAllPresent() {
       document.querySelectorAll('#bulk-checkin-body tr').forEach(tr => {
         const presentRadio = tr.querySelector('input[type="radio"][value="ມາວຽກ"]');
@@ -1069,13 +958,11 @@
       });
       showToast('ເລືອກ ມາວຽກ ໃຫ້ທຸກຄົນແລ້ວ');
     }
-
     function saveBulkCheckIn() {
       const dateEl = document.getElementById('bulk-date');
       const date = (dateEl && dateEl.value) ? dateEl.value : '2026-12-23';
       state.checkInDate = date;
       state.attendanceLogs = state.attendanceLogs.filter(l => l.date !== date);
-
       let savedCount = 0;
       document.querySelectorAll('#bulk-checkin-body tr').forEach(tr => {
         const name = tr.dataset.staffName;
@@ -1087,71 +974,49 @@
         const clean = tr.querySelector('.kpi-clean').checked;
         const content = tr.querySelector('.kpi-content').checked;
         const late = tr.querySelector('.kpi-late').checked;
-
         if (status || diligent || makeup || service || clean || content || late) {
           state.attendanceLogs.unshift({
             id: 'a' + Date.now() + '_' + savedCount,
-            date,
-            staff: name,
-            status: status || 'ມາວຽກ',
-            diligent, makeup, service, clean, content,
-            late
+            date, staff: name, status: status || 'ມາວຽກ',
+            diligent, makeup, service, clean, content, late
           });
           savedCount++;
         }
       });
-
       saveState();
       showToast(`ບັນທຶກເຊັກອິນວັນທີ ${date} (${savedCount} ຄົນ) ສຳເລັດ`);
       render();
+      syncAllToSheet(false);
     }
-
     function deleteAttendanceLog(id) {
       state.attendanceLogs = state.attendanceLogs.filter(l => l.id !== id);
       saveState();
       showToast('ລົບລາຍການເຊັກອິນແລ້ວ');
       render();
+      syncAllToSheet(false);
     }
-
     function openClearAttModal() {
       const el = document.getElementById('clear-att-modal');
       if (el) el.classList.remove('hidden');
     }
-
     function confirmClearAllAttendance() {
       state.attendanceLogs = [];
       state.staff.forEach(st => {
-        st.workDays = 0;
-        st.leaveDays = 0;
-        st.lateCount = 0;
-        st.extraPoints = 0;
+        st.workDays = 0; st.leaveDays = 0; st.lateCount = 0; st.extraPoints = 0;
       });
       saveState();
       closeModal('clear-att-modal');
       showToast('ລ້າງໝາຍມື້ມາວຽກທັງໝົດເປັນ 0 ແລ້ວ');
       render();
+      syncAllToSheet(false);
     }
-
-    /* SHEET 5: PAYROLL */
     function viewPayroll() {
       const payroll = calcPayroll();
       const sum = k => payroll.reduce((s, p) => s + (Number(p[k]) || 0), 0);
-
       return `
         <div class="bg-white rounded shadow-sm overflow-x-auto">
           <table class="w-full compact-table text-left">
-            <thead>
-              <tr>
-                <th>ພະນັກງານ</th><th>ຕຳແໜ່ງ</th><th class="text-center">ມື້ມາວຽກ</th><th class="text-center">ມື້ພັກວຽກ</th>
-                <th class="text-right">ເງິນເດືອນພື້ນຖານ</th><th class="text-right">ເງິນກິນເຂົ້າ</th>
-                <th class="text-right">ຄ່າເປີເຊັນບໍລິການ</th>
-                <th class="text-center">ຄະແນນ</th><th class="text-right">ມູນຄ່າຄະແນນ</th>
-                <th class="text-right">OT/ຂະຫຍັນ</th><th class="text-center">ມື້ບໍ່ພັກເຫຼືອ</th><th class="text-right">ເງິນບໍ່ພັກ</th>
-                <th class="text-right">ມາຊ້າ</th><th class="text-right">ຂາດເກີນ</th><th class="text-right">ຫັກກິນເຂົ້າ</th>
-                <th class="text-right">ຫັກອື່ນໆ</th><th class="text-right">ເບີກລ່ວງໜ້າ</th>
-                <th class="text-right bg-yellow-400 text-gray-900">ສຸດທິ (ກີບ)</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ພະນັກງານ</th><th>ຕຳແໜ່ງ</th><th class="text-center">ມື້ມາວຽກ</th><th class="text-center">ມື້ພັກວຽກ</th><th class="text-right">ເງິນເດືອນພື້ນຖານ</th><th class="text-right">ເງິນກິນເຂົ້າ</th><th class="text-right">ຄ່າເປີເຊັນບໍລິການ</th><th class="text-center">ຄະແນນ</th><th class="text-right">ມູນຄ່າຄະແນນ</th><th class="text-right">OT/ຂະຫຍັນ</th><th class="text-center">ມື້ບໍ່ພັກເຫຼືອ</th><th class="text-right">ເງິນບໍ່ພັກ</th><th class="text-right">ມາຊ້າ</th><th class="text-right">ຂາດເກີນ</th><th class="text-right">ຫັກກິນເຂົ້າ</th><th class="text-right">ຫັກອື່ນໆ</th><th class="text-right">ເບີກລ່ວງໜ້າ</th><th class="text-right bg-yellow-400 text-gray-900">ສຸດທິ (ກີບ)</th></tr></thead>
             <tbody>
               ${payroll.map(p => `
                 <tr>
@@ -1177,39 +1042,27 @@
               `).join('')}
               <tr class="bg-gray-900 text-yellow-400 font-bold">
                 <td colspan="2">ລວມທັງໝົດ</td>
-                <td class="text-center">${sum('workDays')}</td>
-                <td class="text-center">${sum('leaveDays')}</td>
-                <td class="text-right">${fmt(sum('baseSalary'))}</td>
-                <td class="text-right">${fmt(sum('mealAllowance'))}</td>
-                <td class="text-right">${fmt(sum('commLAK'))}</td>
-                <td class="text-center">${sum('totalPoints')}</td>
-                <td class="text-right">${fmt(sum('pointValueLAK'))}</td>
-                <td class="text-right">${fmt(sum('ot'))}</td>
-                <td class="text-center">${sum('leaveRemain')}</td>
-                <td class="text-right">${fmt(sum('noLeaveBonus'))}</td>
-                <td class="text-right">${fmt(sum('lateDed'))}</td>
-                <td class="text-right">${fmt(sum('absenceDed'))}</td>
-                <td class="text-right">${fmt(sum('mealDed'))}</td>
-                <td class="text-right">${fmt(sum('otherDed'))}</td>
-                <td class="text-right">${fmt(sum('advance'))}</td>
-                <td class="text-right text-sm">${fmt(sum('net'))}</td>
+                <td class="text-center">${sum('workDays')}</td><td class="text-center">${sum('leaveDays')}</td>
+                <td class="text-right">${fmt(sum('baseSalary'))}</td><td class="text-right">${fmt(sum('mealAllowance'))}</td>
+                <td class="text-right">${fmt(sum('commLAK'))}</td><td class="text-center">${sum('totalPoints')}</td>
+                <td class="text-right">${fmt(sum('pointValueLAK'))}</td><td class="text-right">${fmt(sum('ot'))}</td>
+                <td class="text-center">${sum('leaveRemain')}</td><td class="text-right">${fmt(sum('noLeaveBonus'))}</td>
+                <td class="text-right">${fmt(sum('lateDed'))}</td><td class="text-right">${fmt(sum('absenceDed'))}</td>
+                <td class="text-right">${fmt(sum('mealDed'))}</td><td class="text-right">${fmt(sum('otherDed'))}</td>
+                <td class="text-right">${fmt(sum('advance'))}</td><td class="text-right text-sm">${fmt(sum('net'))}</td>
               </tr>
             </tbody>
           </table>
         </div>
       `;
     }
-
-    /* SHEET 6: SETTINGS & STAFF */
     function viewSettings() {
       const s = state.settings;
       return `
         <div class="bg-white rounded shadow-sm p-3 mb-3 border-t-4 border-yellow-400">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h2 class="font-bold text-xs">ຕັ້ງຄ່າລະບົບ (System Parameters)</h2>
-            <div class="text-[10.5px] bg-yellow-50 border border-yellow-300 px-2 py-0.5 rounded font-semibold text-gray-800">
-              ຄ່າເປີເຊັນຄຳນວນຈາກຍອດບໍລິການຈິງ (0%, 5%, 10% | 30% ສະເພາະ ນີ່)
-            </div>
+            <div class="text-[10.5px] bg-yellow-50 border border-yellow-300 px-2 py-0.5 rounded font-semibold text-gray-800">ຄ່າເປີເຊັນຄຳນວນຈາກຍອດບໍລິການຈິງ (0%, 5%, 10% | 30% ສະເພາະ ນີ່)</div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
             <div><label class="block text-[10px]">1 THB = ? LAK</label><input type="text" inputmode="decimal" value="${fmt(s.exchangeRate)}" oninput="formatMoneyInput(this)" onchange="updateSetting('exchangeRate',this.value)" class="w-full border rounded text-right"/></div>
@@ -1222,17 +1075,10 @@
             <div><label class="block text-[10px]">ໂບນັດບໍ່ພັກ/4ມື້</label><input type="text" inputmode="decimal" value="${fmt(s.noLeaveBonus)}" oninput="formatMoneyInput(this)" onchange="updateSetting('noLeaveBonus',this.value)" class="w-full border rounded text-right"/></div>
           </div>
         </div>
-
         <div class="bg-white rounded shadow-sm overflow-x-auto">
           <div class="bg-gray-900 text-yellow-400 px-3 py-1.5 font-semibold text-xs">ລາຍຊື່ພະນັກງານ (ແກ້ໄຂໄດ້ໂດຍກົງ)</div>
           <table class="w-full compact-table text-left">
-            <thead>
-              <tr>
-                <th>ຊື່</th><th>ຕຳແໜ່ງ</th><th class="text-right">ເງິນເດືອນພື້ນຖານ</th>
-                <th class="text-center">ມື້ມາວຽກ</th>
-                <th class="text-center">ມື້ພັກວຽກ</th><th class="text-right">OT/ຂະຫຍັນ</th><th class="text-right">ຫັກອື່ນໆ</th><th class="text-right">ເບີກລ່ວງໜ້າ</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ຊື່</th><th>ຕຳແໜ່ງ</th><th class="text-right">ເງິນເດືອນພື້ນຖານ</th><th class="text-center">ມື້ມາວຽກ</th><th class="text-center">ມື້ພັກວຽກ</th><th class="text-right">OT/ຂະຫຍັນ</th><th class="text-right">ຫັກອື່ນໆ</th><th class="text-right">ເບີກລ່ວງໜ້າ</th></tr></thead>
             <tbody>
               ${state.staff.map((st, idx) => `
                 <tr>
@@ -1251,27 +1097,23 @@
         </div>
       `;
     }
-
     function updateSetting(key, val) {
       state.settings[key] = parseNum(val);
       saveState();
       render();
     }
-
     function updateStaff(idx, key, val) {
       state.staff[idx][key] = (key === 'name' || key === 'role') ? val : parseNum(val);
       saveState();
       showToast('ອັບເດດຂໍ້ມູນແລ້ວ');
       render();
+      syncAllToSheet(false);
     }
-
-    /* SHEET 7: PAYSLIPS */
     function viewPayslips() {
       const payroll = calcPayroll();
       const filtered = state.selectedPayslipStaff === 'ALL'
         ? payroll.filter(p => p.baseSalary > 0 || p.net !== 0)
         : payroll.filter(p => p.name === state.selectedPayslipStaff);
-
       return `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3 no-print">
           <div class="flex items-center gap-2">
@@ -1283,19 +1125,12 @@
           </div>
           <button onclick="window.print()" class="bg-gray-900 text-yellow-400 font-bold px-3 py-1 rounded">ພິມສະລິບເງິນເດືອນ</button>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           ${filtered.map(p => `
             <div class="bg-white border-2 border-gray-900 rounded p-3 print-break shadow-sm">
               <div class="flex justify-between border-b-2 border-yellow-400 pb-1.5 mb-2">
-                <div>
-                  <div class="font-bold text-sm text-gray-900">Trio Beauty &amp; Relax</div>
-                  <div class="text-[10px] text-gray-500">ສະລິບເງິນເດືອນ • ທັນວາ 2026</div>
-                </div>
-                <div class="text-right">
-                  <div class="font-bold text-xs">${p.name}</div>
-                  <div class="text-[10px] text-gray-600">${p.role}</div>
-                </div>
+                <div><div class="font-bold text-sm text-gray-900">Trio Beauty &amp; Relax</div><div class="text-[10px] text-gray-500">ສະລິບເງິນເດືອນ • ທັນວາ 2026</div></div>
+                <div class="text-right"><div class="font-bold text-xs">${p.name}</div><div class="text-[10px] text-gray-600">${p.role}</div></div>
               </div>
               <div class="flex justify-between text-[10.5px] bg-yellow-50 px-2 py-1 rounded mb-2">
                 <span>ມື້ມາວຽກ: <b>${p.workDays} ມື້</b></span>
@@ -1307,31 +1142,8 @@
                   <div class="font-bold border-b mb-1 text-green-700">ລາຍຮັບ (Earnings)</div>
                   <div class="flex justify-between"><span>ເງິນເດືອນພື້ນຖານ:</span><span>${fmt(p.baseSalary)}</span></div>
                   <div class="flex justify-between"><span>ເງິນກິນເຂົ້າ:</span><span>${fmt(p.mealAllowance)}</span></div>
-                  <div class="mt-1 pt-1 border-t border-dashed border-gray-300">
-                    <div class="text-[10px] font-semibold text-gray-700 mb-0.5">ຄ່າເປີເຊັນບໍລິການ (Service Commission)</div>
-                    <div class="flex justify-between text-[10px] pl-1.5 text-gray-600">
-                      <span>• 0% (ຍອດ ${fmt(p.commByRate[0].sales)}):</span>
-                      <span>${fmt(p.commByRate[0].comm)}</span>
-                    </div>
-                    <div class="flex justify-between text-[10px] pl-1.5 text-gray-600">
-                      <span>• 5% (ຍອດ ${fmt(p.commByRate[5].sales)}):</span>
-                      <span>${fmt(p.commByRate[5].comm)}</span>
-                    </div>
-                    <div class="flex justify-between text-[10px] pl-1.5 text-gray-600">
-                      <span>• 10% (ຍອດ ${fmt(p.commByRate[10].sales)}):</span>
-                      <span>${fmt(p.commByRate[10].comm)}</span>
-                    </div>
-                    ${p.name === 'ນີ່' ? `
-                    <div class="flex justify-between text-[10px] pl-1.5 text-yellow-700 font-semibold">
-                      <span>• 30% (ຍອດ ${fmt(p.commByRate[30].sales)}):</span>
-                      <span>${fmt(p.commByRate[30].comm)}</span>
-                    </div>` : ''}
-                    <div class="flex justify-between font-semibold border-t border-gray-200 mt-0.5 pt-0.5">
-                      <span>ລວມຄ່າເປີເຊັນທັງໝົດ:</span>
-                      <span>${fmt(p.commLAK)}</span>
-                    </div>
-                  </div>
-                  <div class="flex justify-between mt-1"><span>ຄະແນນ (${p.totalPoints}):</span><span>${fmt(p.pointValueLAK)}</span></div>
+                  <div class="flex justify-between"><span>ລວມຄ່າເປີເຊັນ:</span><span>${fmt(p.commLAK)}</span></div>
+                  <div class="flex justify-between"><span>ຄະແນນ (${p.totalPoints}):</span><span>${fmt(p.pointValueLAK)}</span></div>
                   <div class="flex justify-between"><span>OT / ເງິນຂະຫຍັນ:</span><span>${fmt(p.ot)}</span></div>
                   <div class="flex justify-between"><span>ເງິນບໍ່ພັກວຽກ:</span><span>${fmt(p.noLeaveBonus)}</span></div>
                 </div>
@@ -1345,20 +1157,13 @@
                 </div>
               </div>
               <div class="bg-gray-900 text-yellow-400 font-bold flex justify-between px-3 py-1.5 rounded mt-2 text-xs">
-                <span>ເງິນເດືອນສຸດທິ (Net Pay):</span>
-                <span>${fmt(p.net)} ກີບ</span>
-              </div>
-              <div class="grid grid-cols-2 gap-4 text-center text-[10px] mt-5 pt-2">
-                <div><div class="border-t border-gray-400 pt-1">ລາຍເຊັນຜູ້ຈ່າຍ</div></div>
-                <div><div class="border-t border-gray-400 pt-1">ລາຍເຊັນຜູ້ຮັບ</div></div>
+                <span>ເງິນເດືອນສຸດທິ (Net Pay):</span><span>${fmt(p.net)} ກີບ</span>
               </div>
             </div>
           `).join('')}
         </div>
       `;
     }
-
-    /* SHEET 8: FILTER */
     function viewFilter() {
       const f = state.filters;
       const rows = state.transactions.filter(t => {
@@ -1373,7 +1178,6 @@
       });
       const inc = rows.filter(r => r.type === 'ລາຍຮັບ').reduce((s, r) => s + toLAK(r.amount, r.currency), 0);
       const exp = rows.filter(r => r.type === 'ລາຍຈ່າຍ').reduce((s, r) => s + toLAK(r.amount, r.currency), 0);
-
       return `
         <div class="bg-white p-2.5 rounded shadow-sm mb-2 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5">
           <input type="date" value="${f.start}" onchange="state.filters.start=this.value;render();" class="border rounded"/>
@@ -1384,26 +1188,20 @@
           <select onchange="state.filters.currency=this.value;render();" class="border rounded"><option value="">ທຸກສະກຸນ</option><option>LAK</option><option>THB</option></select>
           <input type="text" placeholder="ຄົ້ນຫາ..." value="${f.search}" oninput="state.filters.search=this.value;render();" class="border rounded"/>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
           <div class="bg-white p-2 rounded shadow-sm border-l-4 border-gray-800"><div class="text-[10px] text-gray-500">ຈຳນວນລາຍການ</div><div class="font-bold">${rows.length}</div></div>
           <div class="bg-white p-2 rounded shadow-sm border-l-4 border-green-500"><div class="text-[10px] text-gray-500">ລວມລາຍຮັບ (LAK)</div><div class="font-bold text-green-700">${fmt(inc)}</div></div>
           <div class="bg-white p-2 rounded shadow-sm border-l-4 border-red-500"><div class="text-[10px] text-gray-500">ລວມລາຍຈ່າຍ (LAK)</div><div class="font-bold text-red-600">${fmt(exp)}</div></div>
           <div class="bg-gray-900 text-yellow-400 p-2 rounded shadow-sm"><div class="text-[10px] text-gray-300">ສຸດທິ (LAK)</div><div class="font-bold">${fmt(inc - exp)}</div></div>
         </div>
-
         <div class="bg-white rounded shadow-sm overflow-x-auto">
           <table class="w-full compact-table text-left">
             <thead><tr><th>ວັນທີ</th><th>ປະເພດ</th><th>ໝວດໝູ່</th><th>ລາຍລະອຽດ</th><th>ຊ່ອງທາງ</th><th class="text-right">≈ LAK</th></tr></thead>
-            <tbody>
-              ${rows.map(r => `<tr><td>${r.date}</td><td>${r.type}</td><td>${r.category}</td><td>${r.desc}</td><td>${r.channel}</td><td class="text-right">${fmt(toLAK(r.amount, r.currency))}</td></tr>`).join('')}
-            </tbody>
+            <tbody>${rows.map(r => `<tr><td>${r.date}</td><td>${r.type}</td><td>${r.category}</td><td>${r.desc}</td><td>${r.channel}</td><td class="text-right">${fmt(toLAK(r.amount, r.currency))}</td></tr>`).join('')}</tbody>
           </table>
         </div>
       `;
     }
-
-    /* SHEET 9: UTILITIES */
     function viewUtilities() {
       const months = ['ມັງກອນ','ກຸມພາ','ມີນາ','ເມສາ','ພຶດສະພາ','ມິຖຸນາ','ກໍລະກົດ','ສິງຫາ','ກັນຍາ','ຕຸລາ','ພະຈິກ','ທັນວາ'];
       const rows = months.map((m, i) => {
@@ -1413,7 +1211,6 @@
         return { m, water, elec, total: water + elec };
       });
       const yTotal = rows.reduce((s, r) => s + r.total, 0);
-
       return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div class="bg-white rounded shadow-sm overflow-x-auto">
@@ -1426,7 +1223,6 @@
               </tbody>
             </table>
           </div>
-
           <div class="bg-white rounded shadow-sm overflow-x-auto">
             <div class="bg-gray-900 text-yellow-400 px-3 py-1.5 font-semibold text-xs">ສົມທຽບລາຍປີ (YoY: 2024–2030)</div>
             <table class="w-full compact-table text-left">
@@ -1442,7 +1238,6 @@
         </div>
       `;
     }
-
     function exportCSV() {
       const payroll = calcPayroll();
       let csv = '\uFEFFຊື່,ຕຳແໜ່ງ,ມື້ມາວຽກ,ມື້ພັກວຽກ,ເງິນເດືອນພື້ນຖານ,ຄ່າເປີເຊັນລວມ,ຄະແນນ,ມູນຄ່າຄະແນນ,OT,ເງິນບໍ່ພັກ,ຫັກອື່ນໆ,ເບີກລ່ວງໜ້າ,ສຸດທິ\n';
@@ -1456,7 +1251,6 @@
       a.click();
       showToast('Export CSV ສຳເລັດ');
     }
-
     function resetData() {
       localStorage.removeItem(STORAGE_KEY);
       state = clone(DEFAULT_STATE);
@@ -1464,9 +1258,10 @@
       showToast('Reset ຂໍ້ມູນກັບເປັນຄ່າເລີ່ມຕົ້ນແລ້ວ');
       render();
     }
-
-    // Start app cleanly on load
-    window.addEventListener('DOMContentLoaded', render);
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+      pullFromSheet(false);
+    });
   </script>
 </body>
 </html>
